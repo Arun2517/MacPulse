@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1220">
+<title>MacPulse · System Monitor</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--panel2:#16243a;--line:#24344d;--muted:#91a4bd;--text:#e8f0fb;--cyan:#42c7d9;--green:#45d49a;--amber:#f5bd62;--red:#ff7272}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#172a43 0,var(--bg) 38%);font:14px system-ui,-apple-system,sans-serif;color:var(--text)}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0b1220ed;backdrop-filter:blur(12px);z-index:2}
+.brand{font-weight:800;font-size:19px;letter-spacing:.4px}.brand span{color:var(--cyan)}.sub{color:var(--muted);font-size:11px;margin-top:3px}
+.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--amber)}.dot.ok{background:var(--green);box-shadow:0 0 10px #45d49a88}
+main{max-width:1200px;margin:auto;padding:18px}.section{color:#a9bbd2;font-size:11px;font-weight:700;letter-spacing:1.2px;margin:14px 2px 10px;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,var(--panel),#101a2b);border:1px solid var(--line);border-radius:13px;padding:15px;min-width:0;box-shadow:0 8px 24px #0002}
+.metric-head{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.metric{font-size:27px;font-weight:750;margin:10px 0 4px;letter-spacing:-.8px}.unit{font-size:12px;color:var(--muted);font-weight:500}.hint{font-size:11px;color:var(--muted)}
+.bar{height:6px;background:#26364c;border-radius:10px;overflow:hidden;margin-top:12px}.fill{height:100%;width:0;background:var(--cyan);border-radius:10px;transition:width .5s}
+.wide{grid-column:span 2}.chart{height:145px;width:100%;display:block;margin-top:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #24344d;color:var(--muted);font-size:12px}.kv strong{color:var(--text);font-weight:600}
+.thermal{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.chip{background:var(--panel2);border:1px solid var(--line);padding:8px 10px;border-radius:9px;font-size:12px}
+footer{text-align:center;color:#71849d;font-size:10px;padding:24px}
+button{background:#1b3049;border:1px solid #35516e;color:var(--text);padding:8px 11px;border-radius:8px;font-size:11px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:12px}.wide{grid-column:span 2}.metric{font-size:24px}header{padding:14px}}
+@media(max-width:390px){.grid{gap:8px}.card{padding:11px}.metric{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">◈ Mac<span>Pulse</span></div><div class="sub" id="host">APPLE SILICON · SYSTEM TELEMETRY</div></div><div class="status"><i class="dot" id="dot"></i><span id="connection">Connecting</span><button onclick="document.documentElement.requestFullscreen?.()">⛶</button></div></header>
+<main>
+<div class="section">System overview</div>
+<div class="grid">
+ <div class="card"><div class="metric-head"><span>CPU UTILIZATION</span><span>◉</span></div><div class="metric" id="cpu">--<span class="unit"> %</span></div><div class="hint" id="cores">Logical cores</div><div class="bar"><div class="fill" id="cpuBar"></div></div></div>
+ <div class="card"><div class="metric-head"><span>MEMORY USED</span><span>▤</span></div><div class="metric" id="ram">--<span class="unit"> %</span></div><div class="hint" id="ramText">-- / --</div><div class="bar"><div class="fill" id="ramBar"></div></div></div>
+ <div class="card"><div class="metric-head"><span>SSD STORAGE</span><span>▣</span></div><div class="metric" id="disk">--<span class="unit"> %</span></div><div class="hint" id="diskText">-- / --</div><div class="bar"><div class="fill" id="diskBar"></div></div></div>
+ <div class="card"><div class="metric-head"><span>CPU TEMPERATURE</span><span>♨</span></div><div class="metric" id="temp">--<span class="unit"> °C</span></div><div class="hint" id="tempHint">Waiting for sensor data</div><div class="bar"><div class="fill" id="tempBar"></div></div></div>
+ <div class="card"><div class="metric-head"><span>DOWNLOAD</span><span>↓</span></div><div class="metric" id="down">--<span class="unit"> MB/s</span></div><div class="hint">Current network receive rate</div></div>
+ <div class="card"><div class="metric-head"><span>UPLOAD</span><span>↑</span></div><div class="metric" id="up">--<span class="unit"> MB/s</span></div><div class="hint">Current network send rate</div></div>
+ <div class="card"><div class="metric-head"><span>BATTERY</span><span>▰</span></div><div class="metric" id="battery">--<span class="unit"> %</span></div><div class="hint" id="batteryText">Battery status</div><div class="bar"><div class="fill" id="batteryBar"></div></div></div>
+ <div class="card"><div class="metric-head"><span>SWAP USED</span><span>⇄</span></div><div class="metric" id="swap">--<span class="unit"> GB</span></div><div class="hint" id="swapText">Virtual memory</div></div>
+ <div class="card wide"><div class="metric-head"><span>PERFORMANCE HISTORY</span><span>LAST 90 SAMPLES</span></div><div class="two"><div><div class="hint">CPU</div><canvas class="chart" id="cpuChart"></canvas></div><div><div class="hint">Memory</div><canvas class="chart" id="ramChart"></canvas></div></div></div>
+ <div class="card wide"><div class="metric-head"><span>THERMAL SENSORS</span><span id="macmonState">MACMON</span></div><div class="thermal" id="thermal"><span class="chip">Waiting for sensor data…</span></div><div class="hint" style="margin-top:12px">Sensor availability depends on macOS and macmon support. Temperatures are monitoring readings, not safety limits.</div></div>
+</div>
+<div class="section">System details</div>
+<div class="card">
+ <div class="kv"><span>Hostname</span><strong id="hostname">--</strong></div>
+ <div class="kv"><span>CPU logical cores</span><strong id="coreDetail">--</strong></div>
+ <div class="kv"><span>System load (1 min)</span><strong id="load">--</strong></div>
+ <div class="kv"><span>Last update</span><strong id="updated">--</strong></div>
+</div>
+</main>
+<footer>MACPULSE · LOCAL NETWORK MONITOR · DATA STAYS ON YOUR LAN</footer>
+<script>
+const $=id=>document.getElementById(id);
+const gb=n=>n==null?'--':(n/1073741824).toFixed(1)+' GB';
+const mbps=n=>(n/1048576).toFixed(2);
+function setBar(id,v,max=100){$(id).style.width=Math.max(0,Math.min(100,(v/max)*100))+'%'}
+function draw(id,values){const c=$(id),ctx=c.getContext('2d'),dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);ctx.strokeStyle='#26364c';ctx.lineWidth=1;for(let y=0;y<=4;y++){ctx.beginPath();ctx.moveTo(0,y*h/4);ctx.lineTo(w,y*h/4);ctx.stroke()}if(values.length<2)return;ctx.beginPath();values.forEach((v,i)=>{let x=i*w/(values.length-1),y=h-(Math.max(0,Math.min(100,v))/100)*h;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle='#42c7d9';ctx.lineWidth=2;ctx.stroke()}
+function update(d){
+ $('cpu').innerHTML=d.cpu_percent.toFixed(1)+'<span class="unit"> %</span>';$('cores').textContent=d.cpu_count+' logical cores';setBar('cpuBar',d.cpu_percent);
+ $('ram').innerHTML=d.ram_percent.toFixed(1)+'<span class="unit"> %</span>';$('ramText').textContent=gb(d.ram_used)+' / '+gb(d.ram_total);setBar('ramBar',d.ram_percent);
+ $('disk').innerHTML=d.disk_percent.toFixed(1)+'<span class="unit"> %</span>';$('diskText').textContent=gb(d.disk_used)+' / '+gb(d.disk_total);setBar('diskBar',d.disk_percent);
+ $('temp').innerHTML=(d.cpu_temp==null?'N/A':Number(d.cpu_temp).toFixed(1))+'<span class="unit"> °C</span>';$('tempHint').textContent=d.cpu_temp==null?'Sensor unavailable':'Apple Silicon sensor reading';if(d.cpu_temp!=null)setBar('tempBar',d.cpu_temp,100);
+ $('down').innerHTML=mbps(d.net_down_bps)+'<span class="unit"> MB/s</span>';$('up').innerHTML=mbps(d.net_up_bps)+'<span class="unit"> MB/s</span>';
+ $('battery').innerHTML=(d.battery_percent==null?'N/A':d.battery_percent)+'<span class="unit"> %</span>';$('batteryText').textContent=d.battery_percent==null?'Battery data unavailable':(d.battery_plugged?'Power adapter connected':'On battery');if(d.battery_percent!=null)setBar('batteryBar',d.battery_percent);
+ $('swap').innerHTML=(d.swap_used/1073741824).toFixed(2)+'<span class="unit"> GB</span>';$('swapText').textContent=gb(d.swap_total)+' total';
+ $('hostname').textContent=d.hostname;$('coreDetail').textContent=d.cpu_count;$('load').textContent=d.load_1m==null?'N/A':d.load_1m.toFixed(2);$('updated').textContent=new Date(d.timestamp*1000).toLocaleTimeString();
+ const h=d.history||[];draw('cpuChart',h.map(x=>x.cpu));draw('ramChart',h.map(x=>x.ram));
+ $('macmonState').textContent=d.macmon_available?'CONNECTED':'NOT CONNECTED';
+ const sensors=d.temperature_sensors||{};const entries=Object.entries(sensors);$('thermal').innerHTML=entries.length?entries.map(([k,v])=>`<span class="chip">${k.split('.').slice(-1)[0]} · <b>${Number(v).toFixed(1)} °C</b></span>`).join(''):'<span class="chip">No temperature sensors received</span>';
+}
+let ws, retry=1000;
+function connect(){const proto=location.protocol==='https:'?'wss':'ws';ws=new WebSocket(`${proto}://${location.host}/ws`);ws.onopen=()=>{retry=1000;$('dot').classList.add('ok');$('connection').textContent='Live'};ws.onmessage=e=>{try{update(JSON.parse(e.data))}catch(err){console.error(err)}};ws.onclose=()=>{$('dot').classList.remove('ok');$('connection').textContent='Reconnecting';setTimeout(connect,retry);retry=Math.min(retry*1.5,10000)};ws.onerror=()=>ws.close()}
+fetch('/api/info').then(r=>r.json()).then(d=>$('host').textContent=d.hostname+' · '+d.ip+' · APPLE SILICON').catch(()=>{});connect();
+</script>
+</body></html>
